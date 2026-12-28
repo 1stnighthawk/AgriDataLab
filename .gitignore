@@ -1,0 +1,45 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+credentials.json
+service-account*.json
+.aws/
+.ssh/
+.netrc
+
+# Python and generated artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+staticfiles/
+build/
+dist/
+*.egg-info/
+*.log
+
+# Local data and database exports (SQL source files remain allowed)
+data/
+datasets/
+downloads/
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sql.xz
+*.sql.zst

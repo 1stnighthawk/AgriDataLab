@@ -1,0 +1,11 @@
+# Architecture
+
+AgriDataLab is a modular Django monolith. `config` holds settings and entry points; `apps/core` owns the homepage and health endpoints. Future domain applications should define clear boundaries and retain dataset provenance and quality metadata. PostgreSQL stores application state; the Compose database has no published host port and uses an internal network and persistent volume.
+
+Liveness checks the web process; readiness executes a database query and returns 503 on database errors. Readiness does not certify that migrations have been applied. Run migrations explicitly during setup and deployment. The app container runs as an unprivileged user. The supplied Compose configuration is for development and binds the web port to loopback.
+
+Decisions: [modular monolith](adr/0001-modular-monolith.md), [configuration and deployment](adr/0002-configuration-and-deployment.md), and [data governance](adr/0003-data-governance.md).
+
+The local Compose deployment is a development environment, not a production deployment. A production system needs separately designed TLS termination and trusted proxy configuration, static asset delivery, secrets, backups, and monitoring. Production settings reject missing and known placeholder secret keys; this is not an entropy test. Operators must supply a unique, high-entropy secret. Container readiness checks and HTTPS redirects must be configured together for any production deployment.
+
+Python dependencies are locked; container image indexes and CI actions are pinned to immutable digests and commits. See the README for the update procedure. This reduces dependency drift but does not make the entire build environment bit-for-bit reproducible.

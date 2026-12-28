@@ -1,0 +1,35 @@
+# Keep the build context to application source and dependency metadata.
+**
+!pyproject.toml
+!uv.lock
+!manage.py
+!config/
+!config/**
+!apps/
+!apps/**
+# Exclude generated or sensitive files even within source directories.
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.sqlite3
+**/*.db
+**/*.dump
+**/*.backup
+**/*.bak
+**/*.sql.gz
+**/*.sql.xz
+**/*.sql.zst
+**/data/
+**/datasets/
+**/downloads/
+**/.aws/
+**/.ssh/
+**/.netrc
+**/credentials.json
+**/service-account*.json
+**/*.keystore
