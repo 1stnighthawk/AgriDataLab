@@ -20,6 +20,7 @@ jobs:
           --health-cmd "pg_isready -U agridatalab -d agridatalab"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
+      AGRIDATALAB_DISPOSABLE_TEST_DB: "1"
       DJANGO_SETTINGS_MODULE: config.settings.test
       DJANGO_SECRET_KEY: ci-only-not-a-production-secret
       POSTGRES_DB: agridatalab
