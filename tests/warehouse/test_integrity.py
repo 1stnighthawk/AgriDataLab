@@ -1,11 +1,22 @@
 # ruff: noqa: E501
 from decimal import Decimal
 
+import psycopg
 import pytest
 from django.db import DatabaseError, connection, transaction
 
 pytestmark = pytest.mark.django_db
 H = "a" * 64
+
+
+def concurrent_connection():
+    # libpq omits passwords from connection.info.dsn; retain Django's test DB
+    # and supply its configured password for password-authenticated servers.
+    return psycopg.connect(
+        connection.connection.info.dsn,
+        password=connection.settings_dict["PASSWORD"],
+        autocommit=True,
+    )
 
 
 def insert(sql, params=()):
@@ -395,12 +406,10 @@ def test_nonempty_rollback_guard(graph):
 
 @pytest.mark.django_db(transaction=True)
 def test_freeze_blocks_concurrent_child_insert(graph):
-    import psycopg
-
     g = graph
     with transaction.atomic():
         execute("SELECT id FROM raw.parse_batch WHERE id=%s FOR UPDATE", [g["batch"]])
-        with psycopg.connect(connection.connection.info.dsn, autocommit=True) as other:
+        with concurrent_connection() as other:
             other.execute("SET lock_timeout='200ms'")
             with pytest.raises(psycopg.errors.LockNotAvailable):
                 other.execute(
@@ -624,16 +633,13 @@ def prepare_running_batch(graph):
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize("first", ["child", "parent"])
 def test_completion_serializes_against_inserts(graph, first):
-    import psycopg
-
     g = graph
     prepare_running_batch(g)
-    dsn = connection.connection.info.dsn
     insert_sql = "INSERT INTO raw.record(parse_batch_id,snapshot_id,metadata_interpretation_id,source_file_id,source_row_number,fields) VALUES(%s,%s,%s,%s,77,'{}')"
     params = [g["batch"], g["snapshot"], g["interpretation"], g["file"]]
     with (
-        psycopg.connect(dsn, autocommit=True) as first_db,
-        psycopg.connect(dsn, autocommit=True) as second_db,
+        concurrent_connection() as first_db,
+        concurrent_connection() as second_db,
     ):
         assert first_db.execute("SHOW transaction_isolation").fetchone()[0] == "read committed"
         second_db.execute("SET lock_timeout='200ms'")
@@ -686,14 +692,11 @@ def test_isolation_probe_absent():
 def test_rollback_guard_locks_out_concurrent_writer():
     from importlib import import_module
 
-    import psycopg
-
     migration = import_module("apps.warehouse.migrations.0004_guards").Migration
     guard_only = migration.operations[0].reverse_sql.split("DROP TRIGGER", 1)[0]
-    dsn = connection.connection.info.dsn
     with transaction.atomic():
         execute(guard_only)
-        with psycopg.connect(dsn, autocommit=True) as other:
+        with concurrent_connection() as other:
             other.execute("SET lock_timeout='200ms'")
             with pytest.raises(psycopg.errors.LockNotAvailable):
                 other.execute(
