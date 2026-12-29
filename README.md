@@ -1,5 +1,7 @@
 # AgriDataLab
 
+[![CI](https://github.com/1stnighthawk/AgriDataLab/actions/workflows/ci.yml/badge.svg)](https://github.com/1stnighthawk/AgriDataLab/actions/workflows/ci.yml)
+
 AgriDataLab is an independent open-source agricultural data engineering and scientific analytics platform. It aims to make agricultural and environmental data more accessible, integrated, reproducible, and useful for research and analysis, with an emphasis on Canadian agriculture. It is not affiliated with Agriculture and Agri-Food Canada or any government organization.
 
 Phase 0 provides a Django foundation, homepage, and health endpoints. No datasets or ingestion pipelines are included.
