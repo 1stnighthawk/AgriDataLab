@@ -29,12 +29,16 @@ jobs:
       POSTGRES_HOST: localhost
       POSTGRES_PORT: 5432
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: "0.9.26"
+          version: "0.12.5"
+      - name: Install and verify Python 3.12.13
+        run: |
+          uv python install 3.12.13
+          uv run --no-project --python 3.12.13 python -c 'import sys; print(sys.version); assert sys.version_info[:3] == (3, 12, 13)'
       - run: uv sync --locked
       - run: uv run --locked ruff check .
       - run: uv run --locked python manage.py check
